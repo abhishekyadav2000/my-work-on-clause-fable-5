@@ -8,6 +8,8 @@ Experiments and interactive demos built with Claude Fable 5.
 
 - [`exoskeleton-demo.html`](exoskeleton-demo.html) — Standalone interactive simulation you can open in any browser, show to clients, and reuse.
 
+![EXOFRAME interactive exoskeleton demo — without exoskeleton mode](assets/exoskeleton-demo-preview.png)
+
 The Visualizer tool was unavailable, so this was built as a self-contained demo file instead.
 
 **Without exoskeleton** — the person leans on forearm crutches with buckled knees, swaying slightly, unable to bear weight or step.
@@ -29,6 +31,8 @@ For showcasing to clients, it includes:
 ### EXOFRAME — Cinematic Product Showcase
 
 - [`exoframe-showcase.html`](exoframe-showcase.html) — Full cinematic product showcase, structured the way market leaders sell mobility hardware.
+
+![EXOFRAME cinematic product showcase — choose your augmentation](assets/exoframe-showcase-preview.png)
 
 #### Market research grounding
 
