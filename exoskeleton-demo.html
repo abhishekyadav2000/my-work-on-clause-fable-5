@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXOFRAME — Custom 3D-Printed Mobility Exoskeletons</title>
+<style>
+  :root{
+    --bg:#E9EEF3;
+    --panel:#FFFFFF;
+    --ink:#23303C;
+    --ink-soft:#5B6B7A;
+    --line:#C7D2DC;
+    --accent:#F2620F;       /* safety orange — actuators */
+    --sensor:#0E8C9C;       /* teal — sensors */
+    --shell:#F2620F;        /* user-selectable printed shell color */
+    --skin:#8A99A8;         /* neutral figure tone */
+    --grid:#D8E0E8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+
+  /* ---------- header ---------- */
+  .eyebrow{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:8px;
+  }
+  h1{
+    font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800;
+    letter-spacing:-.01em;
+  }
+  h1 .thin{font-weight:300;color:var(--ink-soft)}
+  .lede{margin-top:10px;color:var(--ink-soft);font-size:14.5px;line-height:1.55;max-width:54ch}
+
+  /* ---------- stage ---------- */
+  .stage-card{
+    margin-top:22px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;overflow:hidden;
+  }
+  .mode-bar{display:flex;border-bottom:1px solid var(--line)}
+  .mode-bar button{
+    flex:1;padding:13px 8px;font-size:13px;font-weight:700;letter-spacing:.04em;
+    background:none;border:none;color:var(--ink-soft);cursor:pointer;
+    border-bottom:3px solid transparent;transition:all .2s;
+    font-family:inherit;
+  }
+  .mode-bar button.active{color:var(--ink);border-bottom-color:var(--accent)}
+  .stage{
+    position:relative;background:
+      repeating-linear-gradient(0deg,transparent,transparent 23px,var(--grid) 23px,var(--grid) 24px),
+      repeating-linear-gradient(90deg,transparent,transparent 23px,var(--grid) 23px,var(--grid) 24px),
+      linear-gradient(#F6F9FB,#EDF2F6);
+  }
+  .stage svg{display:block;width:100%;height:auto}
+  .stage-caption{
+    position:absolute;left:12px;top:10px;max-width:62%;
+    font-size:12px;line-height:1.45;color:var(--ink-soft);
+    background:rgba(255,255,255,.85);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;
+  }
+  .stage-caption b{color:var(--ink)}
+
+  /* ---------- component chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border-top:1px solid var(--line)}
+  .chip{
+    font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
+    cursor:pointer;transition:all .15s;font-family:inherit;
+  }
+  .chip.on{border-color:var(--accent);color:var(--accent);background:#FFF3EB}
+  .chip[data-part="sensors"].on{border-color:var(--sensor);color:var(--sensor);background:#EAF6F8}
+  .part-note{
+    padding:0 14px 14px;font-size:13px;line-height:1.55;color:var(--ink-soft);min-height:20px;
+  }
+  .part-note b{color:var(--ink)}
+
+  /* ---------- customizer ---------- */
+  .section-label{
+    margin:30px 0 12px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    font-weight:700;color:var(--ink-soft);display:flex;align-items:center;gap:10px;
+  }
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .custom-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:620px){.custom-grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{font-size:13px;font-weight:700;margin-bottom:10px}
+  .opt-row{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;
+    border:1.5px solid var(--line);cursor:pointer;transition:all .15s;background:#fff;
+  }
+  .opt.on{border-color:var(--accent);background:#FFF7F1}
+  .opt input{margin-top:2px;accent-color:var(--accent)}
+  .opt .t{font-size:13.5px;font-weight:700}
+  .opt .d{font-size:12px;color:var(--ink-soft);line-height:1.4;margin-top:2px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{
+    width:38px;height:38px;border-radius:10px;cursor:pointer;border:2.5px solid transparent;
+    transition:transform .12s,border .12s;
+  }
+  .sw.on{border-color:var(--ink);transform:scale(1.08)}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .slider-row input{flex:1;accent-color:var(--accent)}
+  .slider-row .val{font-size:13px;font-weight:700;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- spec card ---------- */
+  .spec{
+    margin-top:14px;background:var(--ink);color:#EDF2F6;border-radius:14px;padding:18px 16px;
+  }
+  .spec h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9FB2C2;font-weight:700;margin-bottom:14px}
+  .spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 10px}
+  @media(min-width:620px){.spec-grid{grid-template-columns:repeat(4,1fr)}}
+  .spec .k{font-size:11px;color:#9FB2C2;margin-bottom:3px}
+  .spec .v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+  .spec .v small{font-size:11px;font-weight:600;color:#9FB2C2}
+  .cta{
+    margin-top:16px;width:100%;padding:14px;border:none;border-radius:11px;
+    background:var(--accent);color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+    font-family:inherit;transition:filter .15s;
+  }
+  .cta:hover{filter:brightness(1.07)}
+  .cta-done{
+    margin-top:12px;font-size:13px;line-height:1.5;color:#BFE8D9;display:none;
+  }
+  .foot{
+    margin-top:26px;font-size:11.5px;line-height:1.6;color:var(--ink-soft);
+  }
+  @media (prefers-reduced-motion: reduce){ .anim-pause{animation:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">EXOFRAME · Custom 3D-Printed Mobility</div>
+  <h1>From supports<br><span class="thin">to standing on your own.</span></h1>
+  <p class="lede">An interactive concept simulation: how a powered exoskeleton with custom 3D-printed shells can restore standing, walking, and reach for someone living with paralysis. Toggle the modes, explore the parts, then build a custom fit.</p>
+
+  <!-- ================= STAGE ================= -->
+  <div class="stage-card">
+    <div class="mode-bar">
+      <button id="mode-without" class="active" onclick="setMode('without')">Without exoskeleton</button>
+      <button id="mode-with" onclick="setMode('with')">With EXOFRAME</button>
+    </div>
+    <div class="stage">
+      <div class="stage-caption" id="caption">
+        <b>Limited mobility.</b> Weight rests on forearm supports; legs cannot bear load or initiate steps independently.
+      </div>
+      <svg id="scene" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg" aria-label="Animated figure simulation">
+        <!-- ground -->
+        <line x1="0" y1="262" x2="380" y2="262" stroke="#9FB0BF" stroke-width="2"/>
+        <line x1="0" y1="266" x2="380" y2="266" stroke="#C7D2DC" stroke-width="1"/>
+
+        <!-- ===== FIGURE (side view, joints driven by JS) ===== -->
+        <g id="figure" transform="translate(190,150)">
+
+          <!-- FAR ARM (behind torso) -->
+          <g id="armF" transform="translate(2,-52)">
+            <line x1="0" y1="0" x2="0" y2="34" stroke="#6E7E8D" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+            <g id="forearmF" transform="translate(0,34)">
+              <line x1="0" y1="0" x2="0" y2="30" stroke="#6E7E8D" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+              <!-- far crutch -->
+              <g class="crutch" opacity=".45">
+                <line x1="0" y1="24" x2="0" y2="112" stroke="#7B8A98" stroke-width="5" stroke-linecap="round"/>
+                <line x1="-9" y1="2" x2="9" y2="2" stroke="#7B8A98" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <!-- far arm exo strut -->
+              <g class="exo exo-arm" opacity="0">
+                <rect x="-6" y="-2" width="5" height="30" rx="2.5" fill="var(--shell)" opacity=".8"/>
+              </g>
+            </g>
+            <g class="exo exo-arm" opacity="0">
+              <rect x="-6.5" y="2" width="5" height="30" rx="2.5" fill="var(--shell)" opacity=".8"/>
+              <circle id="elbowF" cx="0" cy="34" r="5" fill="var(--accent)" opacity=".7"/>
+            </g>
+          </g>
+
+          <!-- FAR LEG -->
+          <g id="legF" transform="translate(2,0)">
+            <line x1="0" y1="0" x2="0" y2="56" stroke="#6E7E8D" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+            <g id="shinF" transform="translate(0,56)">
+              <line x1="0" y1="0" x2="0" y2="50" stroke="#6E7E8D" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+              <path d="M -2 50 L 16 50" stroke="#6E7E8D" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+              <g class="exo" opacity="0">
+                <rect x="-8" y="-2" width="6" height="50" rx="3" fill="var(--shell)" opacity=".75"/>
+                <rect x="-4" y="48" width="22" height="6" rx="3" fill="var(--shell)" opacity=".75"/>
+              </g>
+            </g>
+            <g class="exo" opacity="0">
+              <rect x="-8.5" y="2" width="6" height="52" rx="3" fill="var(--shell)" opacity=".75"/>
+              <circle cx="0" cy="56" r="6.5" fill="var(--accent)" opacity=".65"/>
+            </g>
+          </g>
+
+          <!-- TORSO + HEAD -->
+          <g id="torso">
+            <line x1="0" y1="0" x2="0" y2="-58" stroke="var(--skin)" stroke-width="13" stroke-linecap="round"/>
+            <circle cx="0" cy="-74" r="13" fill="var(--skin)"/>
+            <!-- spine frame (full-body) -->
+            <g class="exo exo-spine" opacity="0">
+              <rect x="4.5" y="-58" width="6" height="58" rx="3" fill="var(--shell)"/>
+              <rect x="-9" y="-50" width="20" height="5" rx="2.5" fill="var(--shell)"/>
+              <rect x="-9" y="-26" width="20" height="5" rx="2.5" fill="var(--shell)"/>
+              <!-- battery pack -->
+              <rect x="9" y="-44" width="11" height="24" rx="3.5" fill="var(--ink)"/>
+              <rect x="11.5" y="-41" width="6" height="4" rx="1.5" fill="#7CE3B1"/>
+            </g>
+            <!-- gait sensor pods -->
+            <g class="exo exo-sensor" opacity="0">
+              <circle cx="-7" cy="-12" r="4" fill="var(--sensor)"/>
+              <circle cx="-7" cy="-12" r="7.5" fill="none" stroke="var(--sensor)" stroke-width="1.4" opacity=".55">
+                <animate attributeName="r" values="6;11;6" dur="1.8s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".55;0;.55" dur="1.8s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+          </g>
+
+          <!-- NEAR LEG -->
+          <g id="legN" transform="translate(-2,0)">
+            <line x1="0" y1="0" x2="0" y2="56" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+            <g id="shinN" transform="translate(0,56)">
+              <line x1="0" y1="0" x2="0" y2="50" stroke="var(--skin)" stroke-width="11" stroke-linecap="round"/>
+              <path d="M -2 50 L 17 50" stroke="var(--skin)" stroke-width="10" stroke-linecap="round"/>
+              <!-- shin exo: printed shell + foot plate + sensor -->
+              <g class="exo" opacity="0">
+                <rect x="5" y="-2" width="7" height="50" rx="3.5" fill="var(--shell)"/>
+                <rect x="-4" y="47" width="25" height="7" rx="3.5" fill="var(--shell)"/>
+                <g class="exo-sensor" opacity="0">
+                  <circle cx="9" cy="44" r="3.5" fill="var(--sensor)"/>
+                </g>
+              </g>
+            </g>
+            <!-- thigh exo: shell + knee actuator -->
+            <g class="exo" opacity="0">
+              <rect x="5.5" y="2" width="7" height="52" rx="3.5" fill="var(--shell)"/>
+              <circle id="kneeN" cx="0" cy="56" r="8" fill="var(--accent)"/>
+              <circle cx="0" cy="56" r="3.2" fill="#fff" opacity=".85"/>
+            </g>
+          </g>
+
+          <!-- hip actuator (drawn over near leg root) -->
+          <g class="exo" opacity="0">
+            <circle id="hipAct" cx="-2" cy="1" r="9.5" fill="var(--accent)"/>
+            <circle cx="-2" cy="1" r="3.8" fill="#fff" opacity=".85"/>
+          </g>
+
+          <!-- NEAR ARM (front) -->
+          <g id="armN" transform="translate(-2,-52)">
+            <line x1="0" y1="0" x2="0" y2="34" stroke="var(--skin)" stroke-width="10" stroke-linecap="round"/>
+            <g id="forearmN" transform="translate(0,34)">
+              <line x1="0" y1="0" x2="0" y2="30" stroke="var(--skin)" stroke-width="9" stroke-linecap="round"/>
+              <!-- near crutch -->
+              <g class="crutch">
+                <line x1="0" y1="24" x2="0" y2="112" stroke="#5B6B7A" stroke-width="5.5" stroke-linecap="round"/>
+                <line x1="-10" y1="2" x2="10" y2="2" stroke="#5B6B7A" stroke-width="5.5" stroke-linecap="round"/>
+                <line x1="0" y1="-8" x2="0" y2="6" stroke="#5B6B7A" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <!-- arm exo forearm strut -->
+              <g class="exo exo-arm" opacity="0">
+                <rect x="6" y="-2" width="5.5" height="30" rx="2.75" fill="var(--shell)"/>
+              </g>
+            </g>
+            <g class="exo exo-arm" opacity="0">
+              <rect x="6.5" y="2" width="5.5" height="30" rx="2.75" fill="var(--shell)"/>
+              <circle cx="0" cy="34" r="5.5" fill="var(--accent)"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- labels that appear when chips are tapped -->
+        <g id="lbl" font-size="10.5" font-weight="700" opacity="0" style="transition:opacity .25s">
+          <line id="lblLine" x1="0" y1="0" x2="0" y2="0" stroke="var(--ink)" stroke-width="1.2"/>
+          <text id="lblText" fill="var(--ink)"></text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip" data-part="hip">Hip actuators</button>
+      <button class="chip" data-part="knee">Knee modules</button>
+      <button class="chip" data-part="shell">Printed shells</button>
+      <button class="chip" data-part="sensors">Gait sensors</button>
+      <button class="chip" data-part="battery">Power pack</button>
+    </div>
+    <div class="part-note" id="partNote">Tap a component to see what it does. Switch to <b>With EXOFRAME</b> to watch the powered gait cycle.</div>
+  </div>
+
+  <!-- ================= CUSTOMIZER ================= -->
+  <div class="section-label">Build a custom fit</div>
+  <div class="custom-grid">
+    <div class="card">
+      <h3>Support level</h3>
+      <div class="opt-row" id="levels">
+        <label class="opt on"><input type="radio" name="lvl" value="lower" checked>
+          <span><span class="t">Lower-limb</span><div class="d">Hip + knee actuation for standing and walking. Most common starting point.</div></span></label>
+        <label class="opt"><input type="radio" name="lvl" value="full">
+          <span><span class="t">Full-body</span><div class="d">Adds spine frame and arm-assist struts for trunk stability and reach.</div></span></label>
+        <label class="opt"><input type="radio" name="lvl" value="arm">
+          <span><span class="t">Upper-limb assist</span><div class="d">Elbow + forearm support for grasp and reach, worn with existing mobility aids.</div></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Printed shell color</h3>
+      <div class="swatches" id="swatches">
+        <div class="sw on" style="background:#F2620F" data-c="#F2620F" title="Safety orange"></div>
+        <div class="sw" style="background:#23303C" data-c="#23303C" title="Graphite"></div>
+        <div class="sw" style="background:#0E8C9C" data-c="#0E8C9C" title="Teal"></div>
+        <div class="sw" style="background:#7A52C7" data-c="#7A52C7" title="Violet"></div>
+        <div class="sw" style="background:#C44536" data-c="#C44536" title="Brick"></div>
+        <div class="sw" style="background:#3E8E5A" data-c="#3E8E5A" title="Forest"></div>
+      </div>
+      <h3 style="margin-top:18px">Fit — user height</h3>
+      <div class="slider-row">
+        <input type="range" id="height" min="150" max="195" value="172">
+        <div class="val" id="heightVal">172 cm</div>
+      </div>
+      <h3 style="margin-top:14px">Walking pace (demo)</h3>
+      <div class="slider-row">
+        <input type="range" id="pace" min="40" max="130" value="85">
+        <div class="val" id="paceVal">85 spm</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SPEC / ORDER ================= -->
+  <div class="spec">
+    <h3>Your configuration</h3>
+    <div class="spec-grid">
+      <div><div class="k">Frame weight</div><div class="v" id="sWeight">11.2 <small>kg</small></div></div>
+      <div><div class="k">Print time</div><div class="v" id="sPrint">62 <small>hrs</small></div></div>
+      <div><div class="k">Material</div><div class="v" id="sMat" style="font-size:13.5px;line-height:1.3">Carbon-fiber nylon (PA12-CF)</div></div>
+      <div><div class="k">Est. build cost</div><div class="v" id="sCost">$8.4k<small>–10k</small></div></div>
+    </div>
+    <button class="cta" id="ctaBtn">Request a custom fitting →</button>
+    <div class="cta-done" id="ctaDone">✓ Request noted. In the real product flow this would open a fitting questionnaire — body measurements, mobility profile, and a scan-at-home guide — and route the order to your print queue.</div>
+  </div>
+
+  <p class="foot">Concept visualization for client demos. Figures, weights, costs, and timelines are illustrative — real exoskeletons are regulated medical devices requiring clinical assessment, engineering certification, and trained fitting. Use this to communicate the vision, not as a performance claim.</p>
+</div>
+
+<script>
+/* ================= state ================= */
+let mode = 'without';           // 'without' | 'with'
+let level = 'lower';            // 'lower' | 'full' | 'arm'
+let pace = 85;                  // steps per minute (demo speed)
+let t = 0, last = null;
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+const fig    = $('#figure');
+const torso  = $('#torso');
+const legN   = $('#legN'), shinN = $('#shinN');
+const legF   = $('#legF'), shinF = $('#shinF');
+const armN   = $('#armN'), foreN = $('#forearmN');
+const armF   = $('#armF'), foreF = $('#forearmF');
+
+const captions = {
+  without: '<b>Limited mobility.</b> Weight rests on forearm supports; legs cannot bear load or initiate steps independently.',
+  lower:   '<b>Powered gait.</b> Hip and knee actuators drive the step cycle; printed shells transfer load through the frame, not the body.',
+  full:    '<b>Full-body support.</b> Spine frame stabilizes the trunk while leg actuators walk and arm struts assist reach.',
+  arm:     '<b>Upper-limb assist.</b> Elbow actuators and forearm struts support reach and grasp while supports carry standing load.'
+};
+
+const partNotes = {
+  hip:    '<b>Hip actuators</b> — brushless motors at each hip joint generate the forward swing of every step. The torque profile is tuned to the wearer\'s weight and gait plan.',
+  knee:   '<b>Knee modules</b> — actuated knee joints bend and lock in sequence, so the leg clears the ground mid-swing and holds firm at heel strike.',
+  shell:  '<b>Printed shells</b> — the structural cuffs and struts are 3D-printed from each person\'s body scan, so the frame matches their exact limb geometry. Color and texture are fully customizable.',
+  sensors:'<b>Gait sensors</b> — an IMU at the trunk and pressure pads in the foot plate read posture and ground contact ~100×/sec, telling the actuators when to fire.',
+  battery:'<b>Power pack</b> — a swappable battery on the spine frame; in concepts like this, a day of typical use per charge is the design target.'
+};
+
+/* ================= mode & level ================= */
+function setMode(m){
+  mode = m;
+  $('#mode-without').classList.toggle('active', m==='without');
+  $('#mode-with').classList.toggle('active', m==='with');
+  applyVisibility();
+}
+
+function applyVisibility(){
+  const exoOn = mode==='with';
+  const legsOn = exoOn && (level==='lower' || level==='full');
+  const armsOn = exoOn && (level==='full' || level==='arm');
+  const spineOn = exoOn && level==='full';
+  // crutches visible when no leg support is active
+  const crutchOn = !legsOn;
+
+  $$('.exo').forEach(el=>{
+    let show = exoOn;
+    if(el.classList.contains('exo-arm'))   show = armsOn;
+    else if(el.classList.contains('exo-spine')) show = spineOn;
+    else if(el.classList.contains('exo-sensor')) show = exoOn;
+    else show = legsOn || (spineOn && el.closest('#torso'));
+    el.style.transition = 'opacity .35s';
+    el.style.opacity = show ? (el.classList.contains('exo-sensor') ? 1 : 1) : 0;
+  });
+  $$('.crutch').forEach(el=>{
+    el.style.transition = 'opacity .35s';
+    el.style.opacity = crutchOn ? (el.parentElement.id==='forearmF' ? .45 : 1) : 0;
+  });
+  $('#caption').innerHTML = exoOn ? captions[level] : captions.without;
+}
+
+/* ================= chips ================= */
+$$('.chip').forEach(ch=>{
+  ch.addEventListener('click',()=>{
+    const wasOn = ch.classList.contains('on');
+    $$('.chip').forEach(c=>c.classList.remove('on'));
+    if(!wasOn){
+      ch.classList.add('on');
+      $('#partNote').innerHTML = partNotes[ch.dataset.part];
+      if(mode!=='with') setMode('with');
+    }else{
+      $('#partNote').innerHTML = 'Tap a component to see what it does.';
+    }
+  });
+});
+
+/* ================= customizer ================= */
+$('#levels').addEventListener('change',e=>{
+  level = e.target.value;
+  $$('#levels .opt').forEach(o=>o.classList.toggle('on', o.querySelector('input').checked));
+  if(mode!=='with') setMode('with'); else applyVisibility();
+  updateSpecs();
+});
+
+$('#swatches').addEventListener('click',e=>{
+  const sw = e.target.closest('.sw'); if(!sw) return;
+  $$('.sw').forEach(s=>s.classList.remove('on'));
+  sw.classList.add('on');
+  document.documentElement.style.setProperty('--shell', sw.dataset.c);
+  if(mode!=='with') setMode('with');
+});
+
+$('#height').addEventListener('input',e=>{
+  const h = +e.target.value;
+  $('#heightVal').textContent = h + ' cm';
+  const s = 0.82 + (h-150)/(195-150)*0.32;       // scale 0.82–1.14
+  fig.setAttribute('transform', `translate(190,${150 + (1-s)*112}) scale(${s.toFixed(3)})`);
+  updateSpecs();
+});
+
+$('#pace').addEventListener('input',e=>{
+  pace = +e.target.value;
+  $('#paceVal').textContent = pace + ' spm';
+});
+
+function updateSpecs(){
+  const h = +$('#height').value;
+  const base = {lower:[10.4,56,8.4], full:[14.8,84,12.5], arm:[4.2,26,3.9]}[level];
+  const hf = 0.85 + (h-150)/(195-150)*0.3;
+  const w = (base[0]*hf).toFixed(1);
+  const p = Math.round(base[1]*hf);
+  const c = (base[2]*hf);
+  $('#sWeight').innerHTML = `${w} <small>kg</small>`;
+  $('#sPrint').innerHTML  = `${p} <small>hrs</small>`;
+  $('#sCost').innerHTML   = `$${c.toFixed(1)}k<small>–${(c*1.2).toFixed(0)}k</small>`;
+  $('#sMat').textContent  = level==='arm' ? 'PETG-CF + TPU liners' : 'Carbon-fiber nylon (PA12-CF)';
+}
+
+$('#ctaBtn').addEventListener('click',()=>{
+  $('#ctaDone').style.display='block';
+  $('#ctaBtn').textContent='Fitting request started ✓';
+});
+
+/* ================= animation ================= */
+function rot(el, deg){ el.setAttribute('transform', el.dataset.base + ` rotate(${deg})`); }
+[legN,legF].forEach(el=>el.dataset.base = el.getAttribute('transform'));
+[shinN,shinF,foreN,foreF].forEach(el=>el.dataset.base = el.getAttribute('transform'));
+[armN,armF].forEach(el=>el.dataset.base = el.getAttribute('transform'));
+torso.dataset.base = '';
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function frame(ts){
+  if(last===null) last = ts;
+  const dt = (ts-last)/1000; last = ts;
+
+  const legsActive = mode==='with' && (level==='lower'||level==='full');
+
+  if(reduced){
+    poseStatic(legsActive);
+  } else if(legsActive){
+    // walking cycle
+    t += dt * (pace/60) * Math.PI;            // pace steps/min → rad/s
+    const hipA  = Math.sin(t)*27;
+    const hipB  = Math.sin(t+Math.PI)*27;
+    const kneeA = Math.max(0, Math.sin(t+Math.PI*0.55))*42;
+    const kneeB = Math.max(0, Math.sin(t+Math.PI*1.55))*42;
+    rot(legN, hipA);  rot(shinN, kneeA);
+    rot(legF, hipB);  rot(shinF, kneeB);
+    const armsAssist = (level==='full');
+    rot(armN, Math.sin(t+Math.PI)* (armsAssist?16:22));
+    rot(armF, Math.sin(t)* (armsAssist?16:22));
+    rot(foreN, 14); rot(foreF, 14);
+    const bob = Math.abs(Math.sin(t))* -3;
+    torso.setAttribute('transform', `translate(0,${bob.toFixed(2)})`);
+  } else {
+    // unsupported: subtle sway on crutches, knees buckled
+    t += dt*1.6;
+    const sway = Math.sin(t)*2.2;
+    rot(legN, 8 + sway*0.4);   rot(shinN, 18);
+    rot(legF, -4 - sway*0.4);  rot(shinF, 22);
+    rot(armN, 26 + sway*0.5);  rot(foreN, -18);
+    rot(armF, 24 - sway*0.5);  rot(foreF, -18);
+    torso.setAttribute('transform', `translate(${(sway*0.6).toFixed(2)},2) rotate(6)`);
+  }
+  requestAnimationFrame(frame);
+}
+
+function poseStatic(legsActive){
+  if(legsActive){
+    rot(legN, 14); rot(shinN, 10); rot(legF, -12); rot(shinF, 28);
+    rot(armN, -10); rot(armF, 12); rot(foreN, 12); rot(foreF, 12);
+    torso.setAttribute('transform','translate(0,-2)');
+  }else{
+    rot(legN, 8); rot(shinN, 18); rot(legF, -4); rot(shinF, 22);
+    rot(armN, 26); rot(foreN, -18); rot(armF, 24); rot(foreF, -18);
+    torso.setAttribute('transform','translate(0,2) rotate(6)');
+  }
+}
+
+applyVisibility();
+updateSpecs();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
