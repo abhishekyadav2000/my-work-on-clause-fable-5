@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXOFRAME — Human Augmentation Systems</title>
+<style>
+  :root{
+    --bg:#070B12;
+    --bg2:#0C121C;
+    --panel:#101826;
+    --panel2:#141E2E;
+    --line:#1F2C40;
+    --ink:#E8EEF6;
+    --ink-soft:#8A9AAE;
+    --cyan:#45E0D8;
+    --ember:#FF7A3D;
+    --cover:#45E0D8;       /* user-selected finish */
+    --metal-hi:#5A6B80;
+    --metal-lo:#28323F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #13202F 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+
+  .eyebrow{
+    font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--cyan);font-weight:700;
+  }
+  .display{
+    font-weight:800;letter-spacing:-.015em;line-height:1.0;
+    font-size:clamp(34px,8vw,62px);
+  }
+  .display .ghost{color:transparent;-webkit-text-stroke:1.2px #3A4D66;text-stroke:1.2px #3A4D66}
+  .sub{color:var(--ink-soft);font-size:14.5px;line-height:1.6;max-width:56ch}
+
+  /* ============ HERO ============ */
+  .hero{padding:54px 0 10px;text-align:left;position:relative}
+  .hero .stats{
+    display:flex;gap:26px;margin-top:26px;flex-wrap:wrap;
+  }
+  .hero .stat .n{font-size:22px;font-weight:800;color:var(--ink)}
+  .hero .stat .n em{font-style:normal;color:var(--cyan)}
+  .hero .stat .l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:2px}
+
+  /* ============ SECTION LABELS ============ */
+  .seclab{
+    margin:54px 0 6px;display:flex;align-items:baseline;gap:14px;
+  }
+  .seclab .idx{font-size:11px;color:var(--cyan);font-weight:700;letter-spacing:.2em}
+  .seclab h2{font-size:clamp(20px,4.4vw,28px);font-weight:800;letter-spacing:-.01em}
+  .seclab + .sub{margin-bottom:18px}
+
+  /* ============ BODY MAP ============ */
+  .bodymap-card{
+    background:linear-gradient(180deg,var(--panel) 0%, var(--bg2) 100%);
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    display:grid;grid-template-columns:1fr;
+  }
+  @media(min-width:680px){.bodymap-card{grid-template-columns:46% 54%}}
+  .bodymap-stage{position:relative;min-height:380px;
+    background:radial-gradient(420px 300px at 50% 28%, rgba(69,224,216,.07), transparent 70%);
+  }
+  .bodymap-stage svg{display:block;width:100%;height:auto;max-height:560px;margin:0 auto}
+  .scanline{
+    position:absolute;left:8%;right:8%;height:2px;top:6%;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    box-shadow:0 0 18px 2px rgba(69,224,216,.55);
+    animation:scan 5.5s ease-in-out infinite;opacity:.8;pointer-events:none;
+  }
+  @keyframes scan{0%{top:6%}50%{top:88%}100%{top:6%}}
+
+  .modules{padding:18px 16px 22px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .module{
+    text-align:left;background:var(--panel2);border:1.5px solid var(--line);
+    border-radius:13px;padding:13px 14px;cursor:pointer;transition:all .18s;
+    color:var(--ink);font-family:inherit;display:flex;gap:12px;align-items:flex-start;
+  }
+  .module:hover{border-color:#33455F}
+  .module.on{border-color:var(--cyan);background:linear-gradient(180deg,#13222E,#101B28);
+    box-shadow:0 0 0 1px rgba(69,224,216,.25), 0 6px 24px -12px rgba(69,224,216,.35)}
+  .module .dot{
+    flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;
+    background:#33455F;transition:all .18s;
+  }
+  .module.on .dot{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .module .t{font-size:14.5px;font-weight:800;letter-spacing:.02em}
+  .module .t small{font-weight:600;color:var(--ink-soft);letter-spacing:.12em;font-size:9.5px;text-transform:uppercase;margin-left:8px}
+  .module .d{font-size:12px;color:var(--ink-soft);line-height:1.45;margin-top:3px}
+
+  /* ============ DEMO STAGE ============ */
+  .demo-card{
+    margin-top:16px;background:linear-gradient(180deg,#0D1520,#0A1019);
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  }
+  .demo-head{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:14px 16px;border-bottom:1px solid var(--line);
+  }
+  .demo-head .name{font-size:15px;font-weight:800;letter-spacing:.02em}
+  .demo-head .name span{color:var(--cyan)}
+  .demo-head .tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;text-align:right}
+  .scene{position:relative;display:none}
+  .scene.on{display:block}
+  .scene svg{display:block;width:100%;height:auto}
+  .scene-note{
+    position:absolute;left:12px;top:12px;max-width:58%;
+    font-size:11.5px;line-height:1.5;color:var(--ink-soft);
+    background:rgba(10,16,25,.78);border:1px solid var(--line);
+    backdrop-filter:blur(4px);border-radius:9px;padding:8px 10px;
+  }
+  .scene-note b{color:var(--ink)}
+  .controls{
+    display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-top:1px solid var(--line);
+    align-items:center;
+  }
+  .gripbtn{
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;
+    padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--panel2);color:var(--ink-soft);cursor:pointer;transition:all .15s;
+  }
+  .gripbtn.on{border-color:var(--cyan);color:var(--cyan);background:#0F2228;box-shadow:0 0 14px -4px rgba(69,224,216,.6)}
+  .ctl-label{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-right:4px}
+  .controls input[type=range]{flex:1;min-width:110px;accent-color:var(--cyan)}
+
+  /* ============ FINISHES ============ */
+  .fin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .fin{
+    border:1.5px solid var(--line);border-radius:13px;padding:12px;cursor:pointer;
+    background:var(--panel2);transition:all .15s;text-align:left;font-family:inherit;color:var(--ink);
+  }
+  .fin.on{border-color:#DCE6F0;box-shadow:0 0 0 1px rgba(232,238,246,.25)}
+  .fin .chip{width:100%;height:34px;border-radius:8px;margin-bottom:9px;
+    background:linear-gradient(135deg, var(--c1), var(--c2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -8px 14px rgba(0,0,0,.35);}
+  .fin .n{font-size:12.5px;font-weight:800}
+  .fin .m{font-size:10px;color:var(--ink-soft);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+  /* ============ SPEC BOARD ============ */
+  .board{
+    margin-top:16px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,#0F1827,#0B1320);
+  }
+  .board-head{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .board-head .bh-t{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .board-head .bh-cfg{font-size:13px;font-weight:800;color:var(--cyan)}
+  .board-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+  @media(min-width:620px){.board-grid{grid-template-columns:repeat(4,1fr)}}
+  .cell{padding:16px;border-top:1px solid var(--line)}
+  .cell:nth-child(odd){border-right:1px solid var(--line)}
+  @media(min-width:620px){.cell{border-right:1px solid var(--line)}.cell:last-child{border-right:none}}
+  .cell .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-bottom:5px}
+  .cell .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cell .v small{font-size:11px;color:var(--ink-soft);font-weight:700}
+  .board-cta{padding:16px}
+  .cta{
+    width:100%;padding:15px;border:none;border-radius:12px;cursor:pointer;
+    background:linear-gradient(135deg,var(--cyan),#2BA8E8);color:#04222A;
+    font-size:15px;font-weight:800;letter-spacing:.03em;font-family:inherit;transition:filter .15s;
+  }
+  .cta:hover{filter:brightness(1.08)}
+  .cta-done{display:none;margin-top:12px;font-size:12.5px;line-height:1.55;color:#9FE8DB}
+
+  .market{
+    margin-top:46px;display:grid;gap:10px;grid-template-columns:1fr;
+  }
+  @media(min-width:680px){.market{grid-template-columns:repeat(3,1fr)}}
+  .mk{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px}
+  .mk .h{font-size:12.5px;font-weight:800;color:var(--cyan);letter-spacing:.04em;margin-bottom:5px}
+  .mk .b{font-size:12px;color:var(--ink-soft);line-height:1.55}
+
+  .foot{margin-top:34px;font-size:11px;line-height:1.65;color:#5E7187}
+
+  @media (prefers-reduced-motion: reduce){
+    .scanline{animation:none;opacity:.25}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="eyebrow">EXOFRAME LABS · HUMAN AUGMENTATION SYSTEMS</div>
+    <h1 class="display" style="margin-top:14px">YOUR BODY,<br><span class="ghost">EXTENDED.</span></h1>
+    <p class="sub" style="margin-top:16px">Modular, 3D-printed augmentation — bionic hands, powered gait systems, trunk support, full-body frames. Scanned to your anatomy. Printed to your style. Built so paralysis or limb difference doesn't decide what your day looks like.</p>
+    <div class="stats">
+      <div class="stat"><div class="n"><em>4</em> modules</div><div class="l">Hand · Gait · Core · Total</div></div>
+      <div class="stat"><div class="n"><em>~40</em> hr</div><div class="l">Hand print &amp; assembly</div></div>
+      <div class="stat"><div class="n"><em>⅓</em>–⅕ cost</div><div class="l">vs. traditional bionics</div></div>
+      <div class="stat"><div class="n"><em>1:1</em> fit</div><div class="l">From your body scan</div></div>
+    </div>
+  </header>
+
+  <!-- ================= 01 BODY MAP ================= -->
+  <div class="seclab"><span class="idx">01</span><h2>Choose your augmentation</h2></div>
+  <p class="sub">Not everyone needs everything. Tap a region on the body — or pick a module — and the system configures around it.</p>
+
+  <div class="bodymap-card">
+    <div class="bodymap-stage">
+      <div class="scanline"></div>
+      <svg id="body" viewBox="0 0 360 600" xmlns="http://www.w3.org/2000/svg" aria-label="Body map with selectable augmentation regions">
+        <defs>
+          <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#46566B"/><stop offset="1" stop-color="#222C3A"/>
+          </linearGradient>
+          <linearGradient id="skinR" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3C4B5F"/><stop offset=".5" stop-color="#4A5A70"/><stop offset="1" stop-color="#2A3543"/>
+          </linearGradient>
+          <linearGradient id="coverG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="var(--cover)" stop-opacity=".95"/>
+            <stop offset="1" stop-color="var(--cover)" stop-opacity=".55"/>
+          </linearGradient>
+          <radialGradient id="floorGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#45E0D8" stop-opacity=".22"/><stop offset="1" stop-color="#45E0D8" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        </defs>
+
+        <!-- floor -->
+        <ellipse cx="180" cy="566" rx="120" ry="16" fill="url(#floorGlow)"/>
+        <ellipse cx="180" cy="566" rx="86" ry="9" fill="#000" opacity=".5"/>
+
+        <!-- ===== anatomical silhouette (front) ===== -->
+        <g id="silhouette">
+          <!-- legs -->
+          <path d="M148 318 C142 366 144 412 150 452 C153 486 152 516 150 548 L172 548 C174 514 177 478 176 446 C176 408 176 366 177 330 Z" fill="url(#skinR)"/>
+          <path d="M212 318 C218 366 216 412 210 452 C207 486 208 516 210 548 L188 548 C186 514 183 478 184 446 C184 408 184 366 183 330 Z" fill="url(#skinR)"/>
+          <!-- feet -->
+          <path d="M148 548 L173 548 L176 558 C176 562 172 564 166 564 L144 564 C140 564 138 560 141 556 Z" fill="#33405000"/>
+          <path d="M147 547 L173 547 L175 556 C176 561 171 563 165 563 L146 563 C141 563 139 558 142 554 Z" fill="#36455A"/>
+          <path d="M213 547 L187 547 L185 556 C184 561 189 563 195 563 L214 563 C219 563 221 558 218 554 Z" fill="#36455A"/>
+          <!-- torso -->
+          <path d="M126 132 C146 118 214 118 234 132 C240 160 238 196 232 224 C228 252 224 282 222 314 C208 326 152 326 138 314 C136 282 132 252 128 224 C122 196 120 160 126 132 Z" fill="url(#skin)"/>
+          <!-- chest line subtle -->
+          <path d="M150 178 C168 188 192 188 210 178" stroke="#1B2533" stroke-width="3" fill="none" opacity=".6"/>
+          <path d="M180 196 L180 300" stroke="#1B2533" stroke-width="3" opacity=".45"/>
+          <!-- neck + head -->
+          <path d="M168 104 L192 104 L194 130 C188 136 172 136 166 130 Z" fill="url(#skin)"/>
+          <ellipse cx="180" cy="78" rx="25" ry="30" fill="url(#skinR)"/>
+          <!-- left arm (viewer left) -->
+          <path d="M128 136 C114 146 106 168 102 196 C99 220 97 244 96 266 L114 270 C117 246 121 222 125 200 C129 178 132 156 136 142 Z" fill="url(#skinR)"/>
+          <path d="M96 266 C94 286 92 304 92 318 C96 326 108 326 112 318 C113 302 114 286 114 270 Z" fill="url(#skinR)"/>
+          <path d="M91 318 C88 330 89 338 94 342 C100 345 108 343 111 336 C113 330 113 324 112 318 C106 324 97 324 91 318 Z" fill="#3C4B5F"/>
+          <!-- right arm -->
+          <path d="M232 136 C246 146 254 168 258 196 C261 220 263 244 264 266 L246 270 C243 246 239 222 235 200 C231 178 228 156 224 142 Z" fill="url(#skinR)"/>
+          <path d="M264 266 C266 286 268 304 268 318 C264 326 252 326 248 318 C247 302 246 286 246 270 Z" fill="url(#skinR)"/>
+          <path d="M269 318 C272 330 271 338 266 342 C260 345 252 343 249 336 C247 330 247 324 248 318 C254 324 263 324 269 318 Z" fill="#3C4B5F"/>
+          <!-- rim light -->
+          <path d="M126 132 C146 118 214 118 234 132" stroke="#5E7591" stroke-width="2" fill="none" opacity=".7"/>
+        </g>
+
+        <!-- ===== module overlays ===== -->
+        <!-- HAND module: left forearm gauntlet + bionic hand -->
+        <g id="ov-hand" class="ov" opacity="0">
+          <path d="M95 264 C93 286 91 304 91 320 C96 329 109 329 113 320 C114 302 115 286 115 268 Z" fill="url(#coverG)"/>
+          <rect x="94" y="276" width="19" height="3.5" rx="1.75" fill="#0A1019" opacity=".55"/>
+          <rect x="93" y="288" width="20" height="3.5" rx="1.75" fill="#0A1019" opacity=".55"/>
+          <rect x="93" y="300" width="20" height="3.5" rx="1.75" fill="#0A1019" opacity=".55"/>
+          <circle cx="103" cy="270" r="4.5" fill="var(--ember)"/>
+          <circle cx="103" cy="270" r="8" fill="none" stroke="var(--ember)" stroke-width="1.3" opacity=".6">
+            <animate attributeName="r" values="6;12;6" dur="1.8s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".6;0;.6" dur="1.8s" repeatCount="indefinite"/>
+          </circle>
+          <!-- segmented hand -->
+          <path d="M90 320 C86 332 87 340 93 344 C100 348 109 345 112 337 C114 331 114 325 113 320 C106 327 96 327 90 320 Z" fill="var(--cover)" opacity=".9"/>
+          <line x1="95" y1="327" x2="95" y2="340" stroke="#0A1019" stroke-width="1.6" opacity=".6"/>
+          <line x1="101" y1="328" x2="101" y2="343" stroke="#0A1019" stroke-width="1.6" opacity=".6"/>
+          <line x1="107" y1="327" x2="107" y2="340" stroke="#0A1019" stroke-width="1.6" opacity=".6"/>
+        </g>
+
+        <!-- GAIT module: hip belt + leg struts + knee pucks + foot plates -->
+        <g id="ov-gait" class="ov" opacity="0">
+          <path d="M136 306 C158 318 202 318 224 306 L226 320 C202 332 158 332 134 320 Z" fill="url(#coverG)"/>
+          <rect x="170" y="308" width="20" height="14" rx="4" fill="#0E1520"/>
+          <circle cx="180" cy="315" r="3" fill="var(--cyan)"/>
+          <rect x="139" y="324" width="9" height="92" rx="4.5" fill="url(#coverG)"/>
+          <rect x="212" y="324" width="9" height="92" rx="4.5" fill="url(#coverG)"/>
+          <circle cx="152" cy="436" r="11" fill="var(--ember)"/>
+          <circle cx="152" cy="436" r="4.2" fill="#FFD9C2"/>
+          <circle cx="208" cy="436" r="11" fill="var(--ember)"/>
+          <circle cx="208" cy="436" r="4.2" fill="#FFD9C2"/>
+          <rect x="142" y="448" width="9" height="86" rx="4.5" fill="url(#coverG)"/>
+          <rect x="209" y="448" width="9" height="86" rx="4.5" fill="url(#coverG)"/>
+          <path d="M138 552 L178 552 L178 562 L136 562 Z" fill="var(--cover)" opacity=".85"/>
+          <path d="M222 552 L182 552 L182 562 L224 562 Z" fill="var(--cover)" opacity=".85"/>
+        </g>
+
+        <!-- CORE module: spine frame + cross braces + power pack -->
+        <g id="ov-core" class="ov" opacity="0">
+          <rect x="174" y="134" width="12" height="172" rx="6" fill="url(#coverG)"/>
+          <rect x="140" y="160" width="80" height="8" rx="4" fill="var(--cover)" opacity=".8"/>
+          <rect x="144" y="232" width="72" height="8" rx="4" fill="var(--cover)" opacity=".8"/>
+          <rect x="190" y="176" width="22" height="44" rx="6" fill="#0E1520" stroke="#26344A"/>
+          <rect x="195" y="183" width="12" height="7" rx="2.5" fill="#7CE3B1"/>
+          <rect x="195" y="194" width="12" height="7" rx="2.5" fill="#7CE3B1" opacity=".55"/>
+          <circle cx="180" cy="148" r="4.5" fill="var(--cyan)"/>
+          <circle cx="180" cy="148" r="8.5" fill="none" stroke="var(--cyan)" stroke-width="1.3" opacity=".6">
+            <animate attributeName="r" values="6;13;6" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".6;0;.6" dur="2s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+        <!-- TOTAL extra: shoulder caps + both arm struts -->
+        <g id="ov-total" class="ov" opacity="0">
+          <path d="M122 130 C132 122 146 120 152 124 C150 138 142 148 132 150 C124 146 120 138 122 130 Z" fill="url(#coverG)"/>
+          <path d="M238 130 C228 122 214 120 208 124 C210 138 218 148 228 150 C236 146 240 138 238 130 Z" fill="url(#coverG)"/>
+          <rect x="104" y="150" width="8" height="58" rx="4" fill="var(--cover)" opacity=".8" transform="rotate(8 108 150)"/>
+          <rect x="248" y="150" width="8" height="58" rx="4" fill="var(--cover)" opacity=".8" transform="rotate(-8 252 150)"/>
+          <circle cx="100" cy="214" r="8" fill="var(--ember)"/>
+          <circle cx="260" cy="214" r="8" fill="var(--ember)"/>
+        </g>
+
+        <!-- ===== hotspots ===== -->
+        <g id="hotspots" font-family="inherit">
+          <g class="hs" data-mod="hand" style="cursor:pointer">
+            <circle cx="101" cy="332" r="17" fill="rgba(69,224,216,.07)" stroke="rgba(69,224,216,.0)"/>
+            <circle class="hs-core" cx="101" cy="332" r="5" fill="var(--cyan)"/>
+            <circle class="hs-ring" cx="101" cy="332" r="10" fill="none" stroke="var(--cyan)" stroke-width="1.4">
+              <animate attributeName="r" values="8;16;8" dur="2.4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".8;0;.8" dur="2.4s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+          <g class="hs" data-mod="gait" style="cursor:pointer">
+            <circle cx="152" cy="436" r="20" fill="rgba(69,224,216,.07)"/>
+            <circle class="hs-core" cx="152" cy="436" r="5" fill="var(--cyan)"/>
+            <circle class="hs-ring" cx="152" cy="436" r="10" fill="none" stroke="var(--cyan)" stroke-width="1.4">
+              <animate attributeName="r" values="8;16;8" dur="2.4s" begin=".6s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".8;0;.8" dur="2.4s" begin=".6s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+          <g class="hs" data-mod="core" style="cursor:pointer">
+            <circle cx="180" cy="206" r="20" fill="rgba(69,224,216,.07)"/>
+            <circle class="hs-core" cx="180" cy="206" r="5" fill="var(--cyan)"/>
+            <circle class="hs-ring" cx="180" cy="206" r="10" fill="none" stroke="var(--cyan)" stroke-width="1.4">
+              <animate attributeName="r" values="8;16;8" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".8;0;.8" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="modules" id="moduleList">
+      <button class="module" data-mod="hand">
+        <span class="dot"></span>
+        <span><span class="t">EXO HAND ONE <small>Upper limb</small></span>
+        <div class="d">Myoelectric bionic hand — reads muscle signals in your residual limb. Six grip modes, swappable printed covers, under 1 kg.</div></span>
+      </button>
+      <button class="module" data-mod="gait">
+        <span class="dot"></span>
+        <span><span class="t">EXO GAIT <small>Lower limb</small></span>
+        <div class="d">Powered hip + knee exoskeleton for standing and walking after spinal cord injury or leg weakness. Sensor-timed gait, custom-printed cuffs.</div></span>
+      </button>
+      <button class="module" data-mod="core">
+        <span class="dot"></span>
+        <span><span class="t">EXO CORE <small>Trunk &amp; spine</small></span>
+        <div class="d">Rigid-flex spine frame for trunk stability and upright posture — for wheelchair users who want stable seated reach and transfer support.</div></span>
+      </button>
+      <button class="module" data-mod="total">
+        <span class="dot"></span>
+        <span><span class="t">EXO TOTAL <small>Full body</small></span>
+        <div class="d">Gait + Core + arm assist in one integrated frame. Maximum support for high-level paralysis, modular so it grows with recovery.</div></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 02 DEMO STAGE ================= -->
+  <div class="seclab"><span class="idx">02</span><h2 id="demoTitle">See it move</h2></div>
+  <p class="sub" id="demoSub">This is the part your clients need to see: not a part on a table — a body doing things again.</p>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="limb" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#3A4A5E"/><stop offset=".5" stop-color="#4C5E76"/><stop offset="1" stop-color="#2A3543"/>
+      </linearGradient>
+      <linearGradient id="limbF" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#27313F"/><stop offset="1" stop-color="#1C242F"/>
+      </linearGradient>
+      <linearGradient id="strut" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--cover)"/><stop offset="1" stop-color="var(--cover)" stop-opacity=".5"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="demo-card">
+    <div class="demo-head">
+      <div class="name" id="demoName">EXO <span>HAND ONE</span></div>
+      <div class="tag" id="demoTag">Live grip demo · myoelectric</div>
+    </div>
+
+    <!-- ===== SCENE: HAND ===== -->
+    <div class="scene on" id="scene-hand">
+      <div class="scene-note" id="note-hand"><b>Muscle → motion.</b> EMG sensors in the socket read your forearm muscle signals and translate them into grips. Tap a grip mode below.</div>
+      <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Animated bionic hand grip demo">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--metal-hi)"/><stop offset="1" stop-color="var(--metal-lo)"/>
+          </linearGradient>
+          <linearGradient id="coverH" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--cover)"/><stop offset="1" stop-color="var(--cover)" stop-opacity=".45"/>
+          </linearGradient>
+          <radialGradient id="handGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#45E0D8" stop-opacity=".14"/><stop offset="1" stop-opacity="0" stop-color="#45E0D8"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="170" cy="160" rx="160" ry="120" fill="url(#handGlow)"/>
+        <ellipse cx="170" cy="272" rx="120" ry="10" fill="#000" opacity=".45"/>
+
+        <!-- forearm socket -->
+        <g>
+          <path d="M250 128 C246 124 244 122 244 118 L360 110 L360 226 L246 218 C244 214 246 210 250 206 C262 196 268 182 268 167 C268 152 262 138 250 128 Z" fill="url(#metal)"/>
+          <path d="M270 124 L360 118 L360 218 L270 212 C282 198 286 184 286 167 C286 150 282 138 270 124 Z" fill="url(#coverH)"/>
+          <rect x="296" y="136" width="44" height="5" rx="2.5" fill="#0A1019" opacity=".5"/>
+          <rect x="296" y="148" width="44" height="5" rx="2.5" fill="#0A1019" opacity=".5"/>
+          <rect x="296" y="186" width="44" height="5" rx="2.5" fill="#0A1019" opacity=".5"/>
+          <!-- adjustment dial -->
+          <circle cx="318" cy="168" r="12" fill="#0E1520" stroke="#2A3A52"/>
+          <circle cx="318" cy="168" r="5" fill="var(--cyan)" opacity=".9"/>
+          <!-- EMG sensor -->
+          <circle id="emg" cx="262" cy="167" r="5" fill="var(--ember)"/>
+          <circle cx="262" cy="167" r="9" fill="none" stroke="var(--ember)" stroke-width="1.4" opacity=".6">
+            <animate attributeName="r" values="7;15;7" dur="1.6s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".7;0;.7" dur="1.6s" repeatCount="indefinite"/>
+          </circle>
+          <text x="252" y="247" font-size="9.5" fill="var(--ink-soft)" letter-spacing="2" font-weight="700">EMG SOCKET</text>
+        </g>
+
+        <!-- signal pulse path (socket → knuckles) -->
+        <path id="sigpath" d="M258 167 C230 167 210 150 188 142" stroke="#1E3A44" stroke-width="2" fill="none" stroke-dasharray="3 5"/>
+        <circle id="sigdot" r="3.6" fill="var(--cyan)" opacity="0"/>
+
+        <!-- wrist connector -->
+        <rect x="232" y="146" width="18" height="44" rx="6" fill="#0E1520" stroke="#2A3A52"/>
+        <circle cx="241" cy="158" r="2.4" fill="#5A6B80"/><circle cx="241" cy="178" r="2.4" fill="#5A6B80"/>
+
+        <!-- palm chassis -->
+        <g>
+          <path d="M236 140 C212 132 188 130 172 132 C160 134 154 142 152 152 L152 186 C154 198 162 204 176 206 C196 208 218 204 236 196 Z" fill="url(#metal)"/>
+          <path d="M230 142 C210 136 188 134 174 136 C165 138 160 144 159 152 L159 182 C160 191 167 196 178 198 C195 200 214 196 230 190 Z" fill="url(#coverH)" opacity=".92"/>
+          <circle cx="222" cy="150" r="2.4" fill="#0A1019" opacity=".7"/>
+          <circle cx="222" cy="186" r="2.4" fill="#0A1019" opacity=".7"/>
+          <circle cx="168" cy="168" r="2.4" fill="#0A1019" opacity=".7"/>
+        </g>
+
+        <!-- FINGERS: built by JS into this group -->
+        <g id="fingers"></g>
+
+        <!-- THUMB -->
+        <g id="thumb" transform="translate(214,204)">
+          <g id="thumbProx">
+            <rect x="-40" y="-8" width="40" height="16" rx="8" fill="url(#metal)"/>
+            <rect x="-38" y="-6" width="30" height="12" rx="6" fill="url(#coverH)" opacity=".9"/>
+            <circle cx="0" cy="0" r="8.5" fill="#0E1520" stroke="#2A3A52"/>
+            <circle cx="0" cy="0" r="3" fill="var(--cyan)" opacity=".8"/>
+            <g id="thumbDist" transform="translate(-40,0)">
+              <rect x="-30" y="-7" width="30" height="14" rx="7" fill="url(#metal)"/>
+              <circle cx="-30" cy="0" r="6.4" fill="#1A232F"/>
+              <circle cx="-30" cy="0" r="4" fill="#FFB089" opacity=".95"/>
+              <circle cx="0" cy="0" r="6.5" fill="#0E1520" stroke="#2A3A52"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="controls" id="gripCtl">
+        <span class="ctl-label">Grip</span>
+        <button class="gripbtn on" data-grip="open">Open</button>
+        <button class="gripbtn" data-grip="power">Power grip</button>
+        <button class="gripbtn" data-grip="pinch">Precision pinch</button>
+        <button class="gripbtn" data-grip="point">Point / tap</button>
+      </div>
+    </div>
+
+    <!-- ===== SCENE: GAIT / TOTAL (side-view walk) ===== -->
+    <div class="scene" id="scene-walk">
+      <div class="scene-note" id="note-walk"><b>Powered gait.</b> Hip and knee actuators fire in sequence, timed by posture sensors — the same principle behind FDA-cleared walking exoskeletons.</div>
+      <svg viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg" aria-label="Animated walking exoskeleton demo">
+        <rect x="0" y="276" width="360" height="3" fill="#22303F"/>
+        <rect x="0" y="282" width="360" height="1.5" fill="#17202B"/>
+        <g font-size="8" fill="#33455F" letter-spacing="1.5">
+          <text x="20" y="296">+0.0m</text><text x="160" y="296">+0.8m</text><text x="300" y="296">+1.6m</text>
+        </g>
+        <ellipse id="wshadow" cx="180" cy="278" rx="46" ry="6" fill="#000" opacity=".5"/>
+
+        <g id="walker" transform="translate(180,158)">
+          <!-- FAR ARM -->
+          <g id="wArmF" transform="translate(3,-56)">
+            <path d="M-5 0 C-7 12 -6 26 -4 36 L4 36 C6 26 7 12 5 0 Z" fill="url(#limbF)"/>
+            <g id="wForeF" transform="translate(0,36)">
+              <path d="M-4.5 0 C-6 10 -5 22 -3 32 L3 32 C5 22 6 10 4.5 0 Z" fill="url(#limbF)"/>
+              <g class="wexo-arm" opacity="0"><rect x="-8" y="-1" width="4.5" height="32" rx="2.25" fill="url(#strut)" opacity=".75"/></g>
+            </g>
+            <g class="wexo-arm" opacity="0">
+              <rect x="-8.5" y="2" width="4.5" height="32" rx="2.25" fill="url(#strut)" opacity=".75"/>
+              <circle cx="0" cy="36" r="5" fill="var(--ember)" opacity=".75"/>
+            </g>
+          </g>
+
+          <!-- FAR LEG -->
+          <g id="wLegF" transform="translate(3,-2)">
+            <path d="M-8 0 C-10 18 -9 40 -6 58 L7 58 C9 40 10 18 8 0 Z" fill="url(#limbF)"/>
+            <g id="wShinF" transform="translate(0,58)">
+              <path d="M-6.5 0 C-8 16 -7 36 -5 52 L5 52 C7 36 7.5 16 6.5 0 Z" fill="url(#limbF)"/>
+              <path d="M-5 52 L18 52 L18 58 L-7 58 Z" fill="#1C242F"/>
+              <g class="wexo" opacity="0">
+                <rect x="-10.5" y="0" width="5.5" height="50" rx="2.75" fill="url(#strut)" opacity=".7"/>
+                <rect x="-8" y="50" width="27" height="6" rx="3" fill="url(#strut)" opacity=".7"/>
+              </g>
+            </g>
+            <g class="wexo" opacity="0">
+              <rect x="-11" y="3" width="5.5" height="54" rx="2.75" fill="url(#strut)" opacity=".7"/>
+              <circle cx="0" cy="58" r="6.5" fill="var(--ember)" opacity=".7"/>
+            </g>
+          </g>
+
+          <!-- TORSO + HEAD -->
+          <g id="wTorso">
+            <path d="M-11 0 C-15 -22 -14 -44 -9 -60 C-4 -66 6 -66 11 -60 C15 -44 15 -22 11 0 C4 5 -5 5 -11 0 Z" fill="url(#limb)"/>
+            <circle cx="1" cy="-76" r="13.5" fill="url(#limb)"/>
+            <path d="M-9 -60 C-4 -66 6 -66 11 -60" stroke="#5E7591" stroke-width="1.6" fill="none" opacity=".8"/>
+            <g class="wexo-spine" opacity="0">
+              <rect x="7" y="-58" width="6.5" height="58" rx="3.25" fill="url(#strut)"/>
+              <rect x="-11" y="-50" width="23" height="5" rx="2.5" fill="var(--cover)" opacity=".75"/>
+              <rect x="-11" y="-24" width="23" height="5" rx="2.5" fill="var(--cover)" opacity=".75"/>
+              <rect x="11.5" y="-46" width="11" height="26" rx="3.5" fill="#0E1520" stroke="#2A3A52"/>
+              <rect x="14" y="-42" width="6" height="5" rx="1.5" fill="#7CE3B1"/>
+            </g>
+            <g class="wexo">
+              <circle cx="-6" cy="-12" r="3.8" fill="var(--cyan)"/>
+              <circle cx="-6" cy="-12" r="7" fill="none" stroke="var(--cyan)" stroke-width="1.2" opacity=".55">
+                <animate attributeName="r" values="6;11;6" dur="1.7s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".55;0;.55" dur="1.7s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+          </g>
+
+          <!-- NEAR LEG -->
+          <g id="wLegN" transform="translate(-3,-2)">
+            <path d="M-9 0 C-11 18 -10 40 -7 58 L8 58 C10 40 11 18 9 0 Z" fill="url(#limb)"/>
+            <g id="wShinN" transform="translate(0,58)">
+              <path d="M-7 0 C-9 16 -8 36 -6 52 L6 52 C8 36 8.5 16 7 0 Z" fill="url(#limb)"/>
+              <path d="M-6 52 L19 52 L19 58 L-8 58 Z" fill="#2A3543"/>
+              <g class="wexo" opacity="0">
+                <rect x="6" y="0" width="6.5" height="50" rx="3.25" fill="url(#strut)"/>
+                <rect x="-7" y="49" width="28" height="7" rx="3.5" fill="url(#strut)"/>
+                <circle cx="12" cy="46" r="3.2" fill="var(--cyan)"/>
+              </g>
+            </g>
+            <g class="wexo" opacity="0">
+              <rect x="6.5" y="3" width="6.5" height="54" rx="3.25" fill="url(#strut)"/>
+              <circle cx="0" cy="58" r="8" fill="var(--ember)"/>
+              <circle cx="0" cy="58" r="3" fill="#FFD9C2"/>
+            </g>
+          </g>
+
+          <!-- hip belt + actuator over near hip -->
+          <g class="wexo" opacity="0">
+            <path d="M-13 -8 C-4 -3 6 -3 14 -8 L14 2 C5 7 -5 7 -13 2 Z" fill="url(#strut)" opacity=".85"/>
+            <circle cx="-3" cy="0" r="9" fill="var(--ember)"/>
+            <circle cx="-3" cy="0" r="3.4" fill="#FFD9C2"/>
+          </g>
+
+          <!-- NEAR ARM -->
+          <g id="wArmN" transform="translate(-3,-56)">
+            <path d="M-5.5 0 C-7.5 12 -6.5 26 -4.5 36 L4.5 36 C6.5 26 7.5 12 5.5 0 Z" fill="url(#limb)"/>
+            <g id="wForeN" transform="translate(0,36)">
+              <path d="M-5 0 C-6.5 10 -5.5 22 -3.5 32 L3.5 32 C5.5 22 6.5 10 5 0 Z" fill="url(#limb)"/>
+              <g class="wexo-arm" opacity="0"><rect x="6" y="-1" width="5" height="32" rx="2.5" fill="url(#strut)"/></g>
+            </g>
+            <g class="wexo-arm" opacity="0">
+              <rect x="6.5" y="2" width="5" height="32" rx="2.5" fill="url(#strut)"/>
+              <circle cx="0" cy="36" r="5.5" fill="var(--ember)"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="controls">
+        <span class="ctl-label">Pace</span>
+        <input type="range" id="wpace" min="40" max="125" value="84">
+        <span class="ctl-label" id="wpaceVal" style="margin-right:0">84 steps/min</span>
+      </div>
+    </div>
+
+    <!-- ===== SCENE: CORE (seated trunk support) ===== -->
+    <div class="scene" id="scene-core">
+      <div class="scene-note"><b>Stable trunk, free hands.</b> The Core frame holds upright seated posture, so reach, transfers, and desk work don't cost balance.</div>
+      <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Seated trunk support demo">
+        <ellipse cx="180" cy="272" rx="130" ry="9" fill="#000" opacity=".45"/>
+        <!-- wheelchair (minimal) -->
+        <g stroke="#33455F" stroke-width="5" fill="none" stroke-linecap="round">
+          <circle cx="150" cy="232" r="36" stroke="#2A3A52" stroke-width="6"/>
+          <circle cx="150" cy="232" r="6" fill="#2A3A52" stroke="none"/>
+          <circle cx="226" cy="252" r="14" stroke="#2A3A52" stroke-width="5"/>
+          <path d="M132 150 L132 206 L218 206 L228 238"/>
+          <path d="M132 150 L120 150"/>
+        </g>
+        <!-- seated figure -->
+        <g id="coreFig" transform="translate(168,150)">
+          <!-- legs seated -->
+          <path d="M-4 26 C12 24 34 24 48 28 L48 40 C32 40 12 40 -4 40 Z" fill="url(#limbF)"/>
+          <path d="M46 30 C50 44 52 60 52 76 L64 76 L64 86 L40 86 C40 68 40 48 38 32 Z" fill="url(#limbF)"/>
+          <!-- torso (animates: slumped → upright) -->
+          <g id="coreTorso">
+            <path d="M-12 28 C-16 6 -14 -18 -8 -36 C-3 -42 9 -42 14 -36 C18 -18 18 6 14 28 C5 33 -5 33 -12 28 Z" fill="url(#limb)"/>
+            <circle cx="2" cy="-52" r="13" fill="url(#limb)"/>
+            <!-- arm reaching forward -->
+            <g id="coreArm" transform="translate(8,-30) rotate(60)">
+              <path d="M-5 0 C-7 11 -6 24 -4 34 L4 34 C6 24 7 11 5 0 Z" fill="url(#limb)"/>
+              <g transform="translate(0,34) rotate(-30)">
+                <path d="M-4.5 0 C-6 10 -5 20 -3 30 L3 30 C5 20 6 10 4.5 0 Z" fill="url(#limb)"/>
+                <circle cx="0" cy="33" r="5" fill="#4C5E76"/>
+              </g>
+            </g>
+            <!-- core frame -->
+            <g id="coreExo" opacity="0">
+              <rect x="9" y="-36" width="6.5" height="62" rx="3.25" fill="url(#strut)"/>
+              <rect x="-13" y="-28" width="26" height="5" rx="2.5" fill="var(--cover)" opacity=".8"/>
+              <rect x="-13" y="-2" width="26" height="5" rx="2.5" fill="var(--cover)" opacity=".8"/>
+              <rect x="13" y="-24" width="10" height="22" rx="3" fill="#0E1520" stroke="#2A3A52"/>
+              <rect x="15.5" y="-21" width="5" height="4.5" rx="1.5" fill="#7CE3B1"/>
+              <circle cx="0" cy="-40" r="4" fill="var(--cyan)"/>
+              <circle cx="0" cy="-40" r="7.5" fill="none" stroke="var(--cyan)" stroke-width="1.2" opacity=".55">
+                <animate attributeName="r" values="6;11;6" dur="1.8s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".55;0;.55" dur="1.8s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+          </g>
+        </g>
+        <!-- reach target -->
+        <g id="reachTarget" opacity=".9">
+          <rect x="282" y="96" width="44" height="8" rx="3" fill="#2A3A52"/>
+          <rect x="294" y="74" width="18" height="22" rx="3" fill="var(--cover)" opacity=".8"/>
+        </g>
+      </svg>
+      <div class="controls">
+        <span class="ctl-label">Support</span>
+        <button class="gripbtn on" data-core="off">Frame off</button>
+        <button class="gripbtn" data-core="on">Frame on — sit tall &amp; reach</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 03 FINISHES ================= -->
+  <div class="seclab"><span class="idx">03</span><h2>Make it yours</h2></div>
+  <p class="sub">The market taught us this: people don't want to hide a device — they want to own it. Every shell is printed to your scan, in your finish. Covers swap magnetically in seconds.</p>
+
+  <div class="fin-grid" id="finGrid">
+    <button class="fin on" data-c="#45E0D8" style="--c1:#45E0D8;--c2:#1E8F8A"><span class="chip"></span><span class="n">Ion Teal</span><div class="m">Gloss PA12</div></button>
+    <button class="fin" data-c="#FF7A3D" style="--c1:#FF8A50;--c2:#C2491C"><span class="chip"></span><span class="n">Ember</span><div class="m">Matte PA12</div></button>
+    <button class="fin" data-c="#9BA8B8" style="--c1:#C2CDD9;--c2:#6B7989"><span class="chip"></span><span class="n">Titanium</span><div class="m">Satin PA12-CF</div></button>
+    <button class="fin" data-c="#8E5CFF" style="--c1:#A57BFF;--c2:#5630B8"><span class="chip"></span><span class="n">Ultraviolet</span><div class="m">Gloss PA12</div></button>
+    <button class="fin" data-c="#FFD23F" style="--c1:#FFE173;--c2:#C79B12"><span class="chip"></span><span class="n">Hero Gold</span><div class="m">Metallic PETG</div></button>
+    <button class="fin" data-c="#3DDC6B" style="--c1:#5FF08C;--c2:#1E9447"><span class="chip"></span><span class="n">Bio Green</span><div class="m">Matte PA12</div></button>
+  </div>
+
+  <!-- ================= 04 SPEC / ORDER ================= -->
+  <div class="seclab"><span class="idx">04</span><h2>Your configuration</h2></div>
+  <div class="board">
+    <div class="board-head">
+      <div class="bh-t">Build sheet</div>
+      <div class="bh-cfg" id="cfgLine">EXO HAND ONE · Ion Teal</div>
+    </div>
+    <div class="board-grid">
+      <div class="cell"><div class="k">System weight</div><div class="v" id="spW">0.9 <small>kg</small></div></div>
+      <div class="cell"><div class="k">Print + assembly</div><div class="v" id="spP">~40 <small>hrs</small></div></div>
+      <div class="cell"><div class="k">Structure</div><div class="v" id="spM" style="font-size:13px;line-height:1.35">Nylon PA12 frame, elastomer liner</div></div>
+      <div class="cell"><div class="k">Est. build cost</div><div class="v" id="spC">$9<small>k</small>–14<small>k</small></div></div>
+    </div>
+    <div class="board-cta">
+      <button class="cta" id="ctaBtn">Start a custom fitting →</button>
+      <div class="cta-done" id="ctaDone">✓ Fitting request started. In your live order flow this opens the intake: 3D body scan (phone-guided), mobility profile, clinician sign-off, then the file goes to your print queue with the chosen finish.</div>
+    </div>
+  </div>
+
+  <!-- ================= MARKET PROOF ================= -->
+  <div class="market">
+    <div class="mk"><div class="h">Proven category</div><div class="b">Powered walking exoskeletons are FDA-cleared and used in rehab clinics worldwide; 3D-printed bionic arms are medically certified and on patients today. This isn't science fiction — it's a supply problem.</div></div>
+    <div class="mk"><div class="h">Why 3D printing wins</div><div class="b">Printed structures cut device cost to roughly a third or less of traditional bionics, drop weight by 30–50%, and let every frame be built 1:1 from the wearer's own scan.</div></div>
+    <div class="mk"><div class="h">Why custom wins</div><div class="b">Users — especially kids — consistently say they don't want devices that hide. Swappable printed covers turn a medical device into identity. That's also your repeat-order business.</div></div>
+  </div>
+
+  <p class="foot">EXOFRAME concept showcase for client presentations. All movement, weights, timelines, and prices are illustrative design targets informed by published market data — not measured performance. Powered exoskeletons and myoelectric prostheses are regulated medical devices: real orders require clinical assessment, certified engineering, regulatory clearance, and professional fitting. Use this demo to communicate the vision and collect interest.</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= FINGERS (built dynamically) ================= */
+const FING = [
+  {x:172, y:140, len:[38,32], depth:1.00},   // index (front)
+  {x:168, y:158, len:[40,34], depth:0.94},
+  {x:168, y:176, len:[37,31], depth:0.88},
+  {x:172, y:192, len:[31,26], depth:0.82},   // pinky
+];
+const fingersG = $('#fingers');
+const fingerRefs = [];
+FING.forEach((f,i)=>{
+  const ns='http://www.w3.org/2000/svg';
+  const g=document.createElementNS(ns,'g');
+  g.setAttribute('transform',`translate(${f.x},${f.y})`);
+  const op = .55 + f.depth*.45;
+  g.innerHTML = `
+    <g class="prox">
+      <rect x="${-f.len[0]}" y="-7" width="${f.len[0]}" height="14" rx="7" fill="url(#metal)" opacity="${op}"/>
+      <rect x="${-f.len[0]+3}" y="-5" width="${f.len[0]-10}" height="10" rx="5" fill="url(#coverH)" opacity="${op*.95}"/>
+      <g class="distG" transform="translate(${-f.len[0]},0)">
+        <g class="dist">
+          <rect x="${-f.len[1]}" y="-6" width="${f.len[1]}" height="12" rx="6" fill="url(#metal)" opacity="${op}"/>
+          <circle cx="${-f.len[1]}" cy="0" r="5.6" fill="#1A232F" opacity="${op}"/>
+          <circle cx="${-f.len[1]}" cy="0" r="3.4" fill="#FFB089" opacity="${op}"/>
+        </g>
+        <circle cx="0" cy="0" r="5.8" fill="#0E1520" stroke="#2A3A52" opacity="${op}"/>
+      </g>
+      <circle cx="0" cy="0" r="7.5" fill="#0E1520" stroke="#2A3A52" opacity="${op}"/>
+      <circle cx="0" cy="0" r="2.6" fill="var(--cyan)" opacity="${op*.85}"/>
+    </g>`;
+  fingersG.appendChild(g);
+  fingerRefs.push({prox:g.querySelector('.prox'), dist:g.querySelector('.dist'), kx:f.len[0]});
+});
+
+/* grip presets: per finger [proxDeg,distDeg], + thumb [proxDeg,distDeg]
+   negative = curl downward (palm side) */
+const GRIPS = {
+  open : {f:[[-4,-4],[-2,-3],[-2,-3],[-4,-4]], t:[8,4]},
+  power: {f:[[-52,-66],[-56,-70],[-56,-70],[-52,-64]], t:[-34,-40]},
+  pinch: {f:[[-26,-34],[-62,-74],[-66,-78],[-62,-72]], t:[-26,-22]},
+  point: {f:[[0,0],[-64,-76],[-66,-78],[-62,-72]], t:[-30,-34]},
+};
+let gripTarget = GRIPS.open;
+let gripState = {f:GRIPS.open.f.map(p=>p.slice()), t:GRIPS.open.t.slice()};
+
+$('#gripCtl').addEventListener('click',e=>{
+  const b=e.target.closest('.gripbtn'); if(!b) return;
+  $$('#gripCtl .gripbtn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  gripTarget = GRIPS[b.dataset.grip];
+  fireSignal();
+});
+
+/* EMG signal pulse along path */
+const sigpath = $('#sigpath'), sigdot=$('#sigdot');
+const sigLen = sigpath.getTotalLength();
+let sigT = 1.1;
+function fireSignal(){ sigT = 0; }
+function stepSignal(dt){
+  if(sigT>1){ sigdot.setAttribute('opacity',0); return; }
+  sigT += dt*2.2;
+  const p = sigpath.getPointAtLength(Math.min(sigT,1)*sigLen);
+  sigdot.setAttribute('cx',p.x); sigdot.setAttribute('cy',p.y);
+  sigdot.setAttribute('opacity', sigT>1?0:.95);
+}
+
+const thumbProx=$('#thumbProx'), thumbDist=$('#thumbDist');
+function applyHand(){
+  const k = reduced?1:0.12;
+  gripState.f.forEach((s,i)=>{
+    s[0]=lerp(s[0],gripTarget.f[i][0],k);
+    s[1]=lerp(s[1],gripTarget.f[i][1],k);
+    fingerRefs[i].prox.setAttribute('transform',`rotate(${s[0].toFixed(2)})`);
+    fingerRefs[i].dist.setAttribute('transform',`rotate(${s[1].toFixed(2)})`);
+  });
+  gripState.t[0]=lerp(gripState.t[0],gripTarget.t[0],k);
+  gripState.t[1]=lerp(gripState.t[1],gripTarget.t[1],k);
+  thumbProx.setAttribute('transform',`rotate(${gripState.t[0].toFixed(2)})`);
+  thumbDist.setAttribute('transform',`translate(-40,0) rotate(${gripState.t[1].toFixed(2)})`);
+}
+
+/* ================= WALK SCENE ================= */
+const rotEl=(el,deg)=>el.setAttribute('transform', el.dataset.base+` rotate(${deg})`);
+['wLegN','wShinN','wLegF','wShinF','wArmN','wForeN','wArmF','wForeF'].forEach(id=>{
+  const el=document.getElementById(id); el.dataset.base=el.getAttribute('transform');
+});
+const wTorso=$('#wTorso'), wShadow=$('#wshadow');
+let wt=0, pace=84;
+$('#wpace').addEventListener('input',e=>{pace=+e.target.value;$('#wpaceVal').textContent=pace+' steps/min'});
+
+function stepWalk(dt){
+  if(reduced){ poseWalkStatic(); return; }
+  wt += dt*(pace/60)*Math.PI;
+  const hA=Math.sin(wt)*26, hB=Math.sin(wt+Math.PI)*26;
+  const kA=Math.max(0,Math.sin(wt+Math.PI*.55))*44;
+  const kB=Math.max(0,Math.sin(wt+Math.PI*1.55))*44;
+  rotEl($('#wLegN'),hA); rotEl($('#wShinN'),kA);
+  rotEl($('#wLegF'),hB); rotEl($('#wShinF'),kB);
+  rotEl($('#wArmN'),Math.sin(wt+Math.PI)*18); rotEl($('#wArmF'),Math.sin(wt)*18);
+  rotEl($('#wForeN'),14); rotEl($('#wForeF'),14);
+  const bob=Math.abs(Math.sin(wt))*-3.2;
+  wTorso.setAttribute('transform',`translate(0,${bob.toFixed(2)})`);
+  wShadow.setAttribute('rx',(46+bob*1.6).toFixed(1));
+}
+function poseWalkStatic(){
+  rotEl($('#wLegN'),16); rotEl($('#wShinN'),8);
+  rotEl($('#wLegF'),-14); rotEl($('#wShinF'),30);
+  rotEl($('#wArmN'),-12); rotEl($('#wArmF'),14);
+  rotEl($('#wForeN'),12); rotEl($('#wForeF'),12);
+}
+
+/* ================= CORE SCENE ================= */
+let coreOn=false, corePose=0; // 0 slumped → 1 upright
+document.querySelectorAll('[data-core]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-core]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    coreOn = b.dataset.core==='on';
+    $('#coreExo').style.transition='opacity .4s';
+    $('#coreExo').style.opacity = coreOn?1:0;
+  });
+});
+const coreTorso=$('#coreTorso'), coreArm=$('#coreArm');
+function stepCore(){
+  const k=reduced?1:0.08;
+  corePose=lerp(corePose, coreOn?1:0, k);
+  const lean = 26 - corePose*26;                 // slump angle → 0
+  const armBase = 60, armUp = 60 - corePose*78;  // reach rises toward shelf
+  coreTorso.setAttribute('transform',`rotate(${lean.toFixed(2)} 0 28)`);
+  coreArm.setAttribute('transform',`translate(8,-30) rotate(${armUp.toFixed(2)})`);
+}
+
+/* ================= MODULE SELECTION ================= */
+const SPECS = {
+  hand:{name:'EXO <span>HAND ONE</span>', tag:'Live grip demo · myoelectric', scene:'scene-hand',
+        w:'0.9 <small>kg</small>', p:'~40 <small>hrs</small>', m:'Nylon PA12 frame, elastomer liner', c:'$9<small>k</small>–14<small>k</small>',
+        title:'See it move', sub:'Six grips from muscle signals alone. Tap the grip modes — this is the moment clients lean in.'},
+  gait:{name:'EXO <span>GAIT</span>', tag:'Powered gait cycle · hip + knee', scene:'scene-walk',
+        w:'12.5 <small>kg</small>', p:'~80 <small>hrs</small>', m:'PA12-CF struts, steel joints, printed cuffs', c:'$28<small>k</small>–45<small>k</small>',
+        title:'See it walk', sub:'Sit-to-stand, then a full sensor-timed gait cycle. Adjust the pace to match the wearer.'},
+  core:{name:'EXO <span>CORE</span>', tag:'Trunk stability · seated reach', scene:'scene-core',
+        w:'3.8 <small>kg</small>', p:'~46 <small>hrs</small>', m:'Rigid-flex PA12 spine, TPU contact pads', c:'$6<small>k</small>–11<small>k</small>',
+        title:'See the difference', sub:'Toggle the frame on and watch posture and reach change. Small module, daily-life impact.'},
+  total:{name:'EXO <span>TOTAL</span>', tag:'Integrated full-body frame', scene:'scene-walk',
+        w:'17.9 <small>kg</small>', p:'~140 <small>hrs</small>', m:'Full PA12-CF frame, steel joints, arm assist', c:'$48<small>k</small>–70<small>k</small>',
+        title:'See it all together', sub:'Gait, spine, and arm assist as one frame — for high-level paralysis, modular for recovery.'},
+};
+let mod='hand', finName='Ion Teal';
+
+function setModule(m){
+  mod=m;
+  $$('#moduleList .module').forEach(b=>b.classList.toggle('on',b.dataset.mod===m));
+  // body overlays
+  const show={hand:m==='hand'||m==='total', gait:m==='gait'||m==='total', core:m==='core'||m==='total', total:m==='total'};
+  ['hand','gait','core','total'].forEach(k=>{
+    const el=$('#ov-'+k); el.style.transition='opacity .45s'; el.style.opacity=show[k]?1:0;
+  });
+  // scene
+  $$('.scene').forEach(s=>s.classList.remove('on'));
+  $('#'+SPECS[m].scene).classList.add('on');
+  // walk-scene extras for TOTAL
+  const total=m==='total';
+  $$('.wexo').forEach(el=>{el.style.transition='opacity .4s';el.style.opacity=1});
+  $$('.wexo-spine,.wexo-arm').forEach(el=>{el.style.transition='opacity .4s';el.style.opacity=total?1:0});
+  $('#note-walk').innerHTML = total
+    ? '<b>Full-body frame.</b> Leg actuators walk, the spine frame stabilizes the trunk, arm struts assist swing and reach.'
+    : '<b>Powered gait.</b> Hip and knee actuators fire in sequence, timed by posture sensors — the same principle behind FDA-cleared walking exoskeletons.';
+  // header + specs
+  $('#demoName').innerHTML=SPECS[m].name;
+  $('#demoTag').textContent=SPECS[m].tag;
+  $('#demoTitle').textContent=SPECS[m].title;
+  $('#demoSub').textContent=SPECS[m].sub;
+  $('#spW').innerHTML=SPECS[m].w; $('#spP').innerHTML=SPECS[m].p;
+  $('#spM').textContent=SPECS[m].m; $('#spC').innerHTML=SPECS[m].c;
+  updateCfg();
+}
+$('#moduleList').addEventListener('click',e=>{
+  const b=e.target.closest('.module'); if(b) setModule(b.dataset.mod);
+});
+$$('#hotspots .hs').forEach(h=>h.addEventListener('click',()=>{
+  setModule(h.dataset.mod);
+  document.querySelector('.demo-card').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+}));
+
+/* ================= FINISHES ================= */
+$('#finGrid').addEventListener('click',e=>{
+  const f=e.target.closest('.fin'); if(!f) return;
+  $$('.fin').forEach(x=>x.classList.remove('on')); f.classList.add('on');
+  document.documentElement.style.setProperty('--cover', f.dataset.c);
+  finName=f.querySelector('.n').textContent;
+  updateCfg();
+});
+function updateCfg(){
+  const nm={hand:'EXO HAND ONE',gait:'EXO GAIT',core:'EXO CORE',total:'EXO TOTAL'}[mod];
+  $('#cfgLine').textContent=`${nm} · ${finName}`;
+}
+
+/* ================= CTA ================= */
+$('#ctaBtn').addEventListener('click',()=>{
+  $('#ctaDone').style.display='block';
+  $('#ctaBtn').textContent='Fitting request started ✓';
+});
+
+/* ================= MAIN LOOP ================= */
+let last=null;
+function loop(ts){
+  if(last===null)last=ts;
+  const dt=Math.min((ts-last)/1000,.05); last=ts;
+  applyHand(); stepSignal(dt); stepWalk(dt); stepCore();
+  requestAnimationFrame(loop);
+}
+setModule('hand');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

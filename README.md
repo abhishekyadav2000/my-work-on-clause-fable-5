@@ -26,6 +26,36 @@ For showcasing to clients, it includes:
 
 ---
 
+### EXOFRAME — Cinematic Product Showcase
+
+- [`exoframe-showcase.html`](exoframe-showcase.html) — Full cinematic product showcase, structured the way market leaders sell mobility hardware.
+
+#### Market research grounding
+
+- **Open Bionics' Hero Arm** — six grip modes, breathable 3D-printed design, 50+ magnetic covers; sells self-expression, not just function. Key insight: people with limb differences wanted to celebrate their difference with something fantastical, not hide it with lifelike prosthetics.
+- **ReWalk** — motorized hip/knee joints driven by motion sensors responding to upper-body balance shifts, with a backpack computer and battery.
+- **EksoNR** — detects patient posture and gait automatically; clinicians tune assistance levels per patient.
+- **Cost story** — 3D printing lets Open Bionics sell at roughly a third of traditional bionics cost, with print-and-assembly around 40 hours.
+
+#### What the showcase does
+
+**01 — Body map.** A shaded, anatomical human figure under a studio spotlight with a slow scan-line sweep. Tappable glowing hotspots on the hand, hips, and spine. Four modules: **EXO Hand One** (upper limb), **EXO Gait** (legs), **EXO Core** (trunk/spine), **EXO Total** (full body). Selecting one assembles that hardware onto the body in real time.
+
+**02 — Live demos per module.**
+- *Hand One*: articulated bionic hand with metallic segments, knuckle joints, glowing fingertip pads, and a pulsing EMG socket. Tap **Open / Power grip / Precision pinch / Point** and fingers curl into each grip, with a signal pulse traveling from the muscle sensor to the knuckles.
+- *Gait / Total*: shaped, shaded walking figure with hip and knee actuators firing through a real gait cycle, adjustable pace. Total mode adds the spine frame and arm-assist struts mid-walk.
+- *Core*: seated wheelchair scene — toggle the frame on and watch posture straighten and the arm rise to reach a shelf.
+
+**03 — "Make it yours."** Six named finishes (Ion Teal, Ember, Titanium, Ultraviolet, Hero Gold, Bio Green) that recolor every shell across every scene instantly — the magnetic-cover identity play.
+
+**04 — Build sheet.** Weight, print hours, materials, and cost range update per module, with a fitting-request CTA, plus three market-proof cards (FDA-cleared category, ⅓-cost economics, customization-as-identity).
+
+> **Disclaimer:** Design targets shown are illustrative — clinical fitting and regulatory clearance are required for real deployments. Honest framing builds more trust than hiding it.
+
+**To run:** Open `exoframe-showcase.html` in any modern browser.
+
+---
+
 ### Sidi Bou Said 3D Prompt
 
 - [`prompt.md`](prompt.md) — Full prompt for generating a photo-realistic, navigable 3D scene of Sidi Bou Said, Tunisia using Three.js.
